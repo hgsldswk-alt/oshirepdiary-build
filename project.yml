@@ -1,0 +1,139 @@
+name: OshiRep
+options:
+  deploymentTarget:
+    iOS: "17.0"
+  developmentLanguage: en
+  knownRegions: [en, ja]
+settings:
+  base:
+    APP_ID: com.hgsldswk.oshirepdiary
+    APP_STORE_ID: "6848069811"
+    MARKETING_VERSION: "1.0"
+    CURRENT_PROJECT_VERSION: "1"
+    SWIFT_VERSION: "5.0"
+    CODE_SIGN_STYLE: Automatic
+    TARGETED_DEVICE_FAMILY: "1"
+targets:
+  OshiRep:
+    type: application
+    platform: iOS
+    sources:
+      - path: OshiRep
+        excludes: [Info.plist]
+      - path: Shared
+    dependencies:
+      - target: OshiRepWidget
+    settings:
+      base:
+        TARGETED_DEVICE_FAMILY: "1"
+        PRODUCT_BUNDLE_IDENTIFIER: $(APP_ID)
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+      configs:
+        Release:
+          CODE_SIGN_STYLE: Manual
+          CODE_SIGN_IDENTITY: Apple Distribution
+          PROVISIONING_PROFILE_SPECIFIER: OshiRep AppStore
+    info:
+      path: OshiRep/Info.plist
+      properties:
+        CFBundleDisplayName: 推しリプ日記
+        CFBundleDevelopmentRegion: en
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        UILaunchScreen: {}
+        UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
+        ITSAppUsesNonExemptEncryption: false
+        NSFaceIDUsageDescription: "Face ID unlocks your private diary."
+        NSPhotoLibraryUsageDescription: "Attach photos to a note or set an oshi's picture."
+        NSCameraUsageDescription: "Scan an oshi code QR."
+        APP_STORE_ID: $(APP_STORE_ID)
+        OshiAppGroup: group.$(APP_ID)
+        CFBundleURLTypes:
+          - CFBundleURLName: com.hgsldswk.oshirepdiary
+            CFBundleURLSchemes: [oshirep]
+        CFBundleDocumentTypes:
+          - CFBundleTypeName: Oshi Code
+            LSHandlerRank: Owner
+            LSItemContentTypes: [com.hgsldswk.oshirepdiary.oshi]
+        UTExportedTypeDeclarations:
+          - UTTypeIdentifier: com.hgsldswk.oshirepdiary.oshi
+            UTTypeDescription: Oshi Code
+            UTTypeConformsTo: [public.data]
+            UTTypeTagSpecification:
+              public.filename-extension: [oshi]
+    entitlements:
+      path: OshiRep/OshiRep.entitlements
+      properties:
+        com.apple.security.application-groups:
+          - group.$(APP_ID)
+        com.apple.developer.icloud-container-identifiers:
+          - iCloud.$(APP_ID)
+        com.apple.developer.icloud-services: [CloudKit]
+  OshiRepWidget:
+    type: app-extension
+    platform: iOS
+    sources:
+      - OshiRepWidget
+      - path: Shared
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: $(APP_ID).widget
+        TARGETED_DEVICE_FAMILY: "1"  # XcodeGen defaults to 1,2 on targets
+      configs:
+        Release:
+          CODE_SIGN_STYLE: Manual
+          CODE_SIGN_IDENTITY: Apple Distribution
+          PROVISIONING_PROFILE_SPECIFIER: OshiRep Widget AppStore
+    info:
+      path: OshiRepWidget/Info.plist
+      properties:
+        CFBundleDisplayName: 推しリプ日記
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        CFBundleDevelopmentRegion: en
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.widgetkit-extension
+        OshiAppGroup: group.$(APP_ID)
+    entitlements:
+      path: OshiRepWidget/OshiRepWidget.entitlements
+      properties:
+        com.apple.security.application-groups:
+          - group.$(APP_ID)
+  OshiRepTests:
+    type: bundle.unit-test
+    platform: iOS
+    sources: [OshiRepTests]
+    dependencies:
+      - target: OshiRep
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: $(APP_ID).tests
+        GENERATE_INFOPLIST_FILE: YES
+  OshiRepUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources: [OshiRepUITests]
+    dependencies:
+      - target: OshiRep
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: $(APP_ID).uitests
+        GENERATE_INFOPLIST_FILE: YES
+        TEST_TARGET_NAME: OshiRep
+schemes:
+  OshiRep:
+    build:
+      targets:
+        OshiRep: all
+        OshiRepTests: [test]
+    test:
+      config: Debug
+      targets: [OshiRepTests]
+  OshiRepUI:
+    build:
+      targets:
+        OshiRep: all
+        OshiRepUITests: [test]
+    test:
+      config: Debug
+      targets: [OshiRepUITests]
